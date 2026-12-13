@@ -139,31 +139,14 @@ if input_method == "Upload Audio File":
         st.audio(audio_file, format='audio/wav')
 
 elif input_method == "Record Voice Live":
-    st.markdown("### 🎙️ Record Your Voice")
-    
-    st.info("💡 **Tip:** The model was trained on acted emotions. For best results, speak with exaggerated emotions like an actor!")
-    
-    duration = st.slider("Recording duration (seconds)", 1, 10, 3)
-    
-    if st.button("🔴 Start Recording", type="primary"):
-        import sounddevice as sd
-        import scipy.io.wavfile as wav
-        
-        with st.spinner(f"Recording for {duration} seconds... Speak now!"):
-            # Record
-            fs = 22050  # Sample rate
-            recording = sd.rec(int(duration * fs), samplerate=fs, channels=1, dtype='float32')
-            sd.wait()  # Wait until recording is finished
-            
-            # Save
-            wav.write("temp.wav", fs, recording)
-            audio_file = "temp.wav"
-        
-        st.success("✅ Recording complete!")
-        
-        # Add audio player to listen to recording
-        st.markdown("#### 🔊 Play Recording")
-        st.audio("temp.wav", format='audio/wav')
+    from tempfile import NamedTemporaryFile
+
+    recording = st.audio_input("Record your voice")
+    if recording is not None:
+        wav_file = NamedTemporaryFile(suffix=".wav")
+        wav_file.write(recording.getvalue())
+        wav_file.flush()
+        audio_file = wav_file.name
 
 st.markdown("---")
 mode = st.radio("Choose Mode", ["Compare Models", "Select Model"])
